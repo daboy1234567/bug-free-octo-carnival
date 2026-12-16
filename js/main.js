@@ -36,13 +36,50 @@ function reviewCard(r){
 }
 function destinationCard(d,options={}){
   const f=WW.favorites().destinations||[]; const saved=f.includes(d.id);
+  const galleryLabel=d.images?.length?`View ${d.images.length} photos of ${d.name}`:`View photo of ${d.name}`;
   return `<article class="destination-card" data-id="${d.id}">
-    <div class="card-image-wrap"><img src="${d.image}" alt="${d.name}, ${d.country}" loading="lazy" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'">
+    <div class="card-image-wrap"><button class="gallery-open card-gallery-open" data-gallery="${d.id}" aria-label="${galleryLabel}"><img src="${d.images?.[0]?photoUrl(d.images[0],640):d.image}" srcset="${d.images?.[0]?photoSrcSet(d.images[0],[640,1280]):''}" sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw" alt="${escapeHTML(d.images?.[0]?.alt||`${d.name}, ${d.country}`)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"><span>View photos · ${d.images?.length||1}</span></button>
       <button class="favorite-btn ${saved?"saved":""}" data-favorite="destinations" data-id="${d.id}" aria-label="${saved?"Remove":"Save"} ${d.name} ${saved?"from":"to"} favorites">${saved?"♥":"♡"}</button>
     </div><div class="card-body"><span class="card-location">${d.country} · ${d.continent}</span><h3>${d.name}</h3>
       <p class="card-description">${d.description}</p><div class="card-meta"><span>${d.duration}</span><span>${d.budget}/day*</span></div>
       <div class="card-actions"><a class="btn btn-primary" href="destination.html?id=${d.id}">View Details</a>${options.compare?`<button class="btn btn-outline compare-choice" data-id="${d.id}">Compare</button>`:""}</div>
     </div></article>`;
+}
+function photoUrl(photo,width=1280){
+  if(!photo?.src)return "";
+  const [path,query=""]=photo.src.split("?");
+  const maxWidth=Number(photo.maxWidth)||width,target=Math.min(width,maxWidth);
+  const sized=path.replace(/\/\d+px-/g,`/${target}px-`);
+  return `${sized}${query?`?${query}`:""}`;
+}
+function photoSrcSet(photo,widths){
+  return [...new Set(widths.map(width=>Math.min(width,Number(photo.maxWidth)||width)))]
+    .map(width=>`${photoUrl(photo,width)} ${width}w`).join(", ");
+}
+let galleryState=null;
+function openGallery(destinationId,index=0){
+  const destination=getDestination(destinationId),photos=destination?.images||[];
+  if(!photos.length){WW.toast("No gallery photos are available for this destination yet.");return}
+  galleryState={destination,index:Math.max(0,Math.min(index,photos.length-1)),returnFocus:document.activeElement};
+  if(!$("#photoGallery").length)$("body").append('<div id="photoGallery" class="gallery-backdrop" role="dialog" aria-modal="true" aria-label="Destination photo gallery"><div class="gallery-viewer" tabindex="-1"><div class="gallery-toolbar"><span class="gallery-counter" aria-live="polite"></span><div><button class="gallery-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button><button class="gallery-close" type="button" aria-label="Close gallery">×</button></div></div><div class="gallery-stage"><button class="gallery-prev" type="button" aria-label="Previous photo">‹</button><img id="galleryImage" alt="" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\'images/travel-placeholder.svg\'"><button class="gallery-next" type="button" aria-label="Next photo">›</button></div><div class="gallery-caption"></div><div class="gallery-thumbnails" role="group" aria-label="Photo thumbnails"></div></div></div>');
+  const $gallery=$("#photoGallery").attr("aria-label",`${destination.name} photo gallery`).off("click.galleryBackdrop").on("click.galleryBackdrop",function(e){if(e.target===this)closeGallery()});
+  const render=()=>{
+    const p=galleryState.destination.images[galleryState.index];
+    $(".gallery-counter").text(`Photo ${galleryState.index+1} of ${galleryState.destination.images.length}`);
+    $("#galleryImage").stop(true,true).fadeOut(100,()=>{
+      $("#galleryImage").attr({src:photoUrl(p,1600),srcset:photoSrcSet(p,[800,1600]),sizes:"100vw",alt:p.alt||`${galleryState.destination.name} — ${p.title}`}).fadeIn(180);
+    });
+    const license=p.license?` · <a href="${escapeHTML(p.licenseUrl||p.source)}" target="_blank" rel="noopener">${escapeHTML(p.license)}</a>`:"";
+    $(".gallery-caption").html(`<strong>${escapeHTML(p.title||galleryState.destination.name)}</strong><span>Credit: ${escapeHTML(p.credit||"See Commons file page")} · <a href="${escapeHTML(p.source)}" target="_blank" rel="noopener">Source (resized, WebP)</a>${license}</span>`);
+    $(".gallery-thumbnails").html(galleryState.destination.images.map((image,i)=>`<button type="button" class="gallery-thumbnail ${i===galleryState.index?"active":""}" data-index="${i}" aria-label="Show photo ${i+1}: ${escapeHTML(image.title)}" aria-pressed="${i===galleryState.index}"><img src="${photoUrl(image,180)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"></button>`).join(""));
+  };
+  galleryState.render=render;render();$gallery.addClass("open");$("body").addClass("gallery-open");$(".gallery-close").trigger("focus");
+}
+function closeGallery(){
+  const focus=galleryState?.returnFocus;
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>WW.toast("Could not exit fullscreen."));
+  $("#photoGallery").removeClass("open");$("body").removeClass("gallery-open");
+  galleryState=null;if(focus?.focus)focus.focus();
 }
 function renderSources(){
   function render(){
@@ -76,4 +113,30 @@ $(function(){
   if(page==="index.html"||page==="")renderHomepage();
   if(page==="sources.html")renderSources();
   $("#contactForm").on("submit",function(e){e.preventDefault();WW.toast("Demo submitted; no message was sent.");this.reset()});
+  $(document).on("click",".gallery-open",function(){openGallery($(this).data("gallery"))});
+  $(document).on("click",".gallery-close",closeGallery);
+  $(document).on("click",".gallery-next",()=>{if(galleryState){galleryState.index=(galleryState.index+1)%galleryState.destination.images.length;galleryState.render()}});
+  $(document).on("click",".gallery-prev",()=>{if(galleryState){galleryState.index=(galleryState.index-1+galleryState.destination.images.length)%galleryState.destination.images.length;galleryState.render()}});
+  $(document).on("click",".gallery-thumbnail",function(){if(galleryState){galleryState.index=Number($(this).data("index"));galleryState.render()}});
+  $(document).on("click",".gallery-fullscreen",function(){
+    const el=document.querySelector(".gallery-viewer");
+    if(document.fullscreenElement){
+      if(document.exitFullscreen)document.exitFullscreen().catch(()=>WW.toast("Could not exit fullscreen."));
+      return;
+    }
+    if(!el.requestFullscreen){WW.toast("Fullscreen is unavailable; the gallery remains expanded.");return}
+    el.requestFullscreen().catch(()=>WW.toast("Fullscreen is unavailable in this browser."));
+  });
+  $(document).on("fullscreenchange.photoGallery",()=>$(".gallery-fullscreen").attr("aria-label",document.fullscreenElement?"Exit fullscreen":"Enter fullscreen"));
+  $(document).on("keydown.photoGallery",function(e){
+    if(!galleryState)return;
+    if(e.key==="Escape")closeGallery();
+    else if(e.key==="ArrowRight")$(".gallery-next").trigger("click");
+    else if(e.key==="ArrowLeft")$(".gallery-prev").trigger("click");
+    else if(e.key==="Tab"){
+      const buttons=[...document.querySelectorAll("#photoGallery button")],first=buttons[0],last=buttons[buttons.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
 });

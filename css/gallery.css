@@ -1,0 +1,24 @@
+.card-gallery-open{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#dce8eb;cursor:zoom-in;text-align:left;overflow:hidden}
+.card-gallery-open img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card-gallery-open span{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:20px;background:rgba(2,48,71,.78);color:#fff;font-size:.78rem;font-weight:700}
+.card-image-wrap .favorite-btn{z-index:1}
+.detail-gallery-open{position:relative;z-index:2;margin-top:12px;color:#fff;border-color:rgba(255,255,255,.7);background:rgba(2,48,71,.35)}
+.gallery-backdrop{position:fixed;z-index:2500;inset:0;display:none;place-items:center;padding:clamp(10px,3vw,34px);background:rgba(3,14,20,.94);color:#fff;opacity:0;transition:opacity .2s}
+.gallery-backdrop.open{display:grid;opacity:1}
+.gallery-viewer{width:min(1200px,100%);height:min(94vh,900px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;outline:0}
+.gallery-viewer:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;padding:18px;background:#030e14}
+.gallery-toolbar{display:flex;align-items:center;justify-content:space-between}
+.gallery-toolbar button,.gallery-stage button{width:44px;height:44px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.1);color:white;font-size:1.6rem;cursor:pointer}
+.gallery-toolbar button+button{margin-left:8px}
+.gallery-stage{position:relative;min-height:0;display:grid;place-items:center}
+.gallery-stage img{width:100%;height:100%;object-fit:contain}
+.gallery-stage button{position:absolute;z-index:1;top:50%;transform:translateY(-50%);font-size:2rem}
+.gallery-stage .gallery-prev{left:10px}.gallery-stage .gallery-next{right:10px}
+.gallery-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.9rem}
+.gallery-caption span{color:#d5e0e4}.gallery-caption a{text-decoration:underline;color:#9be7f0}
+.gallery-thumbnails{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.gallery-thumbnail{flex:0 0 84px;height:60px;padding:2px;border:2px solid transparent;border-radius:7px;background:transparent;cursor:pointer;opacity:.72}
+.gallery-thumbnail.active{border-color:#9be7f0;opacity:1}
+.gallery-thumbnail img{width:100%;height:100%;object-fit:cover;border-radius:4px}
+body.gallery-open{overflow:hidden}
+@media(max-width:600px){.gallery-viewer{height:96vh;grid-template-rows:auto minmax(0,1fr) auto 66px;gap:8px}.gallery-caption{align-items:flex-start;flex-direction:column;gap:2px}.gallery-stage button{width:38px;height:38px}.gallery-thumbnail{flex-basis:68px;height:52px}}

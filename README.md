@@ -34,7 +34,7 @@ Favorites, local reviews, saved trips, profile preferences, and demo authenticat
 
 ## Photography and sources
 
-Destination photographs are loaded from Unsplash. A local SVG fallback is used if a remote image fails. The Sources page is a directory of general resources, not destination-by-destination citations; URL-check dates do not mean that each source's information was independently reviewed. Confirm facts, photo author/license attribution, and destination-specific sources before production use.
+Destination photographs are sourced from Wikimedia Commons. Each destination album has three distinct photographs, with creator, license, and file-page source details where provided by Commons. Images use responsive WebP thumbnails, descriptive alt text, lazy loading on cards, and a local SVG fallback. Hotel-search cards use destination photographs for context, not photographs of a specific hotel. The Sources page remains a directory of general travel resources, not destination-by-destination factual citations.
 
 ## COMPLETE DEBUGGING REPORT
 
@@ -48,12 +48,12 @@ Destination photographs are loaded from Unsplash. A local SVG fallback is used i
 | Bugs fixed and verified | 14 |
 | Partially fixed bugs | 0 |
 | Unresolved implementation bugs | 0 |
-| Files changed during this audit | 16 |
+| Files changed during the original debugging audit | 16 |
 | Final test groups passed | 23 |
 | Final test groups inconclusive | 1 |
 | Final test groups failed | 0 |
 
-An inconclusive result means the external host returned a bot/security/rate-limit response; it does not establish that the URL is broken. These numbers count the final test groups described below, not individual assertions. External network checks are reported separately from application bugs.
+An inconclusive result means the external host returned a bot/security/rate-limit response; it does not establish that the URL is broken. These numbers describe the original debugging audit's final test groups, not individual assertions. The photo-gallery follow-up below has a separate test summary. External network checks are reported separately from application bugs.
 
 ### Debugging tools used
 
@@ -298,5 +298,42 @@ Every listed fix was applied in this audit and passed the test named below.
 2. Destination descriptions, season suggestions, attractions/activities, transport prompts, and budget ranges are generic planning estimates, not researched destination-specific facts. Verify locally before relying on them.
 3. Hotel cards are category-based search links, not verified individual properties; no live prices, guest ratings, amenities, availability, or distances are claimed.
 4. The Sources page is a general resource directory rather than destination-by-destination citations. Automated access to seven listed source sites was blocked/rate-limited, so URL presence was checked but their contents were not validated.
-5. Photos are externally hosted and the page does not provide per-photographer attribution/license records. Verify photo licensing and attribution before production.
+5. **Status updated by the photo-gallery follow-up below:** The original audit had no per-photo attribution records. It now includes Commons creator/license metadata and file-page links for the 180 selected photographs. Images remain externally hosted; 37 live thumbnail checks were rate-limited, and final 500-pixel renditions were not re-fetched. Verify the remaining external delivery and individual license details before production.
 6. Demo accounts, favorites, reviews, and trips are browser-local only. They are not secure authentication, shared reviews, or server-backed bookings.
+
+## Destination photo gallery follow-up
+
+### Coverage and attribution
+
+| Measure | Result |
+|---|---:|
+| Catalog destinations with photo albums | 60 |
+| Unique Commons photo files | 180 (3 per destination) |
+| Photos with a Commons license label | 180 |
+| Photos with a named creator in Commons metadata | 179 |
+| Photos with a direct license URL | 164 |
+| Photos with a Commons description used for alt text | 179 |
+| Files modified for the photo-gallery implementation | 14 |
+
+The remaining creator and description use a transparent Commons-file-page/filename fallback. For the 16 records without a direct license URL, the gallery links to the Commons file page, which carries the licensing details. Thumbnails are served as WebP at available widths of 500, 800, or 1600 pixels. All photo cards use lazy loading; destination hero images are prioritized for their page.
+
+The same destination albums appear on homepage cards, destination/search results, quick-getaway recommendations, accommodation-search cards, saved cards, and destination detail pages. Accommodation results are destination/category search links rather than individual hotel listings, so their photographs are explicitly labeled as destination imagery and do not imply a particular property.
+
+### Selection issue found and resolved
+
+- **Problem:** Two first-pass selections were too small for clear gallery display: `False Clown Anemonefish Great Barrier Reef Australia.jpg` (299 × 235) and `Zanzibar (tanzania).jpg` (354 × 522).
+- **Cause:** Broad Commons search results included low-resolution files.
+- **Fix:** Replaced them with `Great Barrier Reef snorkeling 2.jpg` (4000 × 3000) and `Puerto de Stone Town, Zanzíbar, Tanzania, 2024-05-31, DD 01.jpg` (8533 × 2991). Nine other small-source thumbnails were increased from 400 to 500 pixels where Commons provided a generated thumbnail.
+- **Tools:** Wikimedia Commons MediaWiki API image information and license metadata; Node.js catalog checks.
+- **Files changed:** `js/photo-data.js`
+- **Test:** Confirmed the selected records are distinct, have Commons source pages and license labels, and expose WebP thumbnail URLs. A live HEAD check was rate-limited as described below, so this is not a claim that every final image was fetched by a browser.
+- **Status:** Selection changes applied; visual rendering on a graphical browser remains unverified.
+
+### Tests performed for the photo follow-up
+
+- **PASS:** JavaScript syntax checks and data-shape assertions: 60 albums, exactly three unique photographs per album, non-empty alt text/license labels, and Commons source links.
+- **PASS:** jsdom/jQuery interaction tests for homepage cards, quick-getaway cards and submitted results, destination detail gallery, and all 360 accommodation-search cards. Tested gallery open/close, next/previous including wraparound, thumbnails, arrow keys, Escape, focus restoration, WebP URLs, alt text, and source attribution. The temporary jsdom harness used jQuery 4.1.0; production pages reference jQuery 3.7.1.
+- **PASS:** Gallery stylesheet parsing, photo-page script ordering on all six rendering pages, and `git diff --check`.
+- **Photo follow-up totals:** 7 final test groups passed, 1 external-image check partially verified, and 0 application test groups failed.
+- **PARTIALLY VERIFIED:** Of 180 live WebP thumbnail HEAD requests, 143 returned `200 image/webp`; 37 were rate-limited with HTTP 429. Nine thumbnail URLs were subsequently upgraded to 500-pixel renditions and were not re-fetched after the rate limit. The 429 results are inconclusive, not evidence that those images are missing.
+- **NOT PERFORMED:** Graphical-browser, real-device/mobile-layout, Lighthouse, and screen-reader testing. jsdom does not validate visual layout or real-browser rendering.
