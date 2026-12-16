@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Destinations - WanderWorld</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/animations.css"></head>
+<body><header id="siteHeader"></header><main>
+<section class="page-hero compact"><div class="container"><p class="eyebrow">Six continents, endless possibilities</p><h1>Explore Destinations</h1></div></section>
+<section class="section"><div class="container">
+  <div class="toolbar">
+    <label class="search-field"><span class="sr-only">Search destinations</span><input id="destinationSearch" type="search" placeholder="Search destinations or countries"></label>
+    <select id="continentFilter"><option value="">All continents</option><option>North America</option><option>South America</option><option>Europe</option><option>Asia</option><option>Africa</option><option>Oceania</option></select>
+    <select id="styleFilter"><option value="">All travel styles</option><option>Beach</option><option>City</option><option>Nature</option><option>Adventure</option><option>Romantic</option><option>Family</option><option>Luxury</option><option>Culture</option></select>
+  </div>
+  <div class="results-meta"><span id="destinationCount"></span><button id="compareToggle" class="btn btn-outline">Compare destinations</button></div>
+  <div id="destinationGrid" class="card-grid"></div>
+  <aside id="compareTray" class="compare-tray" hidden><strong>Compare up to 3</strong><div id="compareSelected"></div><button id="openCompare" class="btn btn-primary">Compare</button></aside>
+</div></section>
+</main><footer id="siteFooter"></footer>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script><script src="js/data.js"></script><script src="js/main.js"></script><script src="js/destinations.js"></script></body></html>

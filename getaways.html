@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Getaways - WanderWorld</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/animations.css"></head>
+<body><header id="siteHeader"></header><main>
+<section class="page-hero compact"><div class="container"><p class="eyebrow">Less planning, more exploring</p><h1>Find Your Perfect Getaway</h1></div></section>
+<section class="section"><div class="container"><div class="planner-layout">
+  <aside class="panel"><h2>Find My Perfect Getaway</h2><form id="getawayFinder">
+    <p class="notice">The finder scores style, approximate budget, duration, and traveler group. It has no route or distance data, so departure city is not used to estimate travel time.</p><label>Traveling from<input name="from" placeholder="City or airport"></label><label>Budget<select name="budget"><option value="100">Under $100/day</option><option value="200">$100–200/day</option><option value="400">$200+/day</option></select></label>
+    <label>Days<select name="days"><option value="2">1–2 days</option><option value="4">3–4 days</option><option value="6">5–7 days</option></select></label>
+    <label>Activities<select name="activity"><option>Beach</option><option>City</option><option>Nature</option><option>Adventure</option><option>Romantic</option><option>Family</option></select></label>
+    <label>Traveling<select name="group"><option>Solo</option><option>Friends</option><option>Family</option><option>Couple</option></select></label><button class="btn btn-primary" type="submit">Find getaways</button>
+  </form></aside><div><h2>Top Recommendations</h2><div id="getawayResults" class="card-grid two-col"></div></div>
+</div></div></section></main><footer id="siteFooter"></footer>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script><script src="js/data.js"></script><script src="js/main.js"></script><script src="js/destinations.js"></script></body></html>
