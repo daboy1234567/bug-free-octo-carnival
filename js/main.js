@@ -49,7 +49,7 @@ function renderSources(){
     const q=$("#sourceSearch").val().trim().toLowerCase(),category=$("#sourceCategory").val();
     let list=WANDER.sources.filter(s=>(s.name+" "+s.title+" "+s.description+" "+s.destination).toLowerCase().includes(q)&&(!category||s.category===category));
     list.sort((a,b)=>a.name.localeCompare(b.name));
-    $("#sourceGrid").html(list.map(s=>`<article class="source-card"><span class="card-location">${s.category}</span><h3>${s.name}</h3><p><strong>${s.title}</strong></p><p>${s.description}</p><p>Information: ${s.info}<br>Associated destination: ${s.destination}<br>Accessed: ${s.accessed}</p><a href="${s.url}" target="_blank" rel="noopener">Open source ↗</a></article>`).join(""));
+    $("#sourceGrid").html(list.map(s=>`<article class="source-card"><span class="card-location">${s.category}</span><h3>${s.name}</h3><p><strong>${s.title}</strong></p><p>${s.description}</p><p>Information: ${s.info}<br>Associated destination: ${s.destination}<br>URL check attempted: ${s.accessed}</p><a href="${s.url}" target="_blank" rel="noopener">Open source ↗</a></article>`).join(""));
   }
   $("#sourceSearch,#sourceCategory").on("input change",render);render();
 }

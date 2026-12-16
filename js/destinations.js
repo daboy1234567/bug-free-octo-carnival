@@ -63,7 +63,7 @@ function renderDestinationDetail(){
   const d=getDestination(id);
   if(!d){$("#destinationDetail").html('<section class="section"><div class="container empty-state"><h1>Destination not found</h1><a class="btn btn-primary" href="destinations.html">Browse destinations</a></div></section>');return}
   let viewed=WW.get("ww_recent",[]);viewed=[id,...viewed.filter(x=>x!==id)].slice(0,8);WW.set("ww_recent",viewed);
-  $("#destinationDetail").html(`<section class="detail-hero" style="background-image:url('${d.image}')"><div class="container detail-hero-content"><p class="eyebrow">${d.country} · ${d.continent}</p><h1>${d.name}</h1></div></section>
+  $("#destinationDetail").html(`<section class="detail-hero"><img class="detail-hero-image" src="${d.image}" alt="${escapeHTML(d.name)}, ${escapeHTML(d.country)}" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"><div class="container detail-hero-content"><p class="eyebrow">${escapeHTML(d.country)} · ${escapeHTML(d.continent)}</p><h1>${escapeHTML(d.name)}</h1></div></section>
   <section class="section"><div class="container detail-layout"><div><div class="detail-section"><h2>Welcome to ${d.name}</h2><p>${d.description}</p></div>
   <div class="detail-section info-grid"><article class="info-card"><strong>Suggested season*</strong><br>${d.best}</article><article class="info-card"><strong>Suggested duration*</strong><br>${d.duration}</article><article class="info-card"><strong>Daily budget estimate*</strong><br>${d.budget}</article></div>
   <div class="detail-section"><h2>Ideas to explore</h2><p>These are broad planning prompts, not verified or destination-specific listings. Check local tourism resources for current named attractions.</p><ul>${d.attractions.map(x=>`<li>${escapeHTML(x)}</li>`).join("")}</ul></div><div class="detail-section"><h2>Activities to consider</h2><p>${d.activities.map(escapeHTML).join(" · ")}</p></div><div class="detail-section"><h2>Getting around</h2><p>${escapeHTML(d.transport)}</p></div>
@@ -71,7 +71,7 @@ function renderDestinationDetail(){
   <aside class="detail-sidebar panel"><h3>Plan your stay</h3><p>Planning estimate: <strong>${d.budget}/day per traveler*</strong></p><a class="btn btn-primary" href="hotels.html?destination=${encodeURIComponent(d.name)}">Find hotels</a><a class="btn btn-outline" href="planner.html?destination=${encodeURIComponent(d.name)}" style="margin-top:8px">Add to itinerary</a><button class="btn btn-outline favorite-btn-wide" data-favorite="destinations" data-id="${d.id}" style="width:100%;margin-top:8px">Save to favorites</button><h4>Official resources</h4><a class="text-link" href="sources.html" target="_blank">Browse verified resources ↗</a></aside></div></section><p class="container">*${d.budget} is a general planning estimate, not a live quote.</p>`);
   const favoriteSaved=(WW.favorites().destinations||[]).includes(d.id);
   $(".favorite-btn-wide").toggleClass("saved",favoriteSaved).text(favoriteSaved?"Saved to favorites":"Save to favorites");
-  $(document).on("click",".favorite-btn-wide",function(){const saved=WW.toggleFavorite("destinations",d.id);$(this).text(saved?"Saved to favorites":"Save to favorites")});
+  $(document).on("click",".favorite-btn-wide",function(){const saved=WW.toggleFavorite("destinations",d.id);$(this).toggleClass("saved",saved).text(saved?"Saved to favorites":"Save to favorites")});
   document.title=`${d.name} - WanderWorld`;
 }
 

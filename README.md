@@ -34,4 +34,269 @@ Favorites, local reviews, saved trips, profile preferences, and demo authenticat
 
 ## Photography and sources
 
-Destination photographs are loaded from Unsplash and should be verified against their original photograph terms before a production deployment. The Sources page links to official tourism, accommodation, review, safety, and photography resources and records the access date used for this static demo.
+Destination photographs are loaded from Unsplash. A local SVG fallback is used if a remote image fails. The Sources page is a directory of general resources, not destination-by-destination citations; URL-check dates do not mean that each source's information was independently reviewed. Confirm facts, photo author/license attribution, and destination-specific sources before production use.
+
+## COMPLETE DEBUGGING REPORT
+
+**Audit date:** 2026-12-16
+
+### Bug summary
+
+| Measure | Result |
+|---|---:|
+| Bugs found in the implementation | 14 |
+| Bugs fixed and verified | 14 |
+| Partially fixed bugs | 0 |
+| Unresolved implementation bugs | 0 |
+| Files changed during this audit | 16 |
+| Final test groups passed | 23 |
+| Final test groups inconclusive | 1 |
+| Final test groups failed | 0 |
+
+An inconclusive result means the external host returned a bot/security/rate-limit response; it does not establish that the URL is broken. These numbers count the final test groups described below, not individual assertions. External network checks are reported separately from application bugs.
+
+### Debugging tools used
+
+- Node.js `--check` for JavaScript syntax.
+- Node.js with jsdom and jQuery, installed under `/tmp/wanderworld-debug` (not added to project dependencies), for page initialization and DOM interaction tests.
+- Python 3 and BeautifulSoup for HTML structure, duplicate ID, fragment, and local-reference checks.
+- Python `tinycss2` for CSS syntax parsing.
+- `curl` for static-server, image, and external-URL checks.
+- Python's built-in `http.server` for local static-page smoke tests.
+
+Chrome DevTools, a graphical browser, Lighthouse, a formal HTML validator, and real-device viewport testing were **not** available/used. jsdom checks DOM behavior; it does not render CSS, measure visual layout, or establish WCAG conformance.
+
+### Fixed bugs
+
+Every listed fix was applied in this audit and passed the test named below.
+
+#### WW-01 — Mobile navigation button was hidden
+
+- **Problem / cause:** The mobile rule hid every `.nav-actions .icon-btn`, including the hamburger itself.
+- **Before:** `.nav-actions .icon-btn{display:none}`
+- **After:** `.nav-actions .icon-btn:not(.hamburger){display:none}`
+- **Fix:** Keep the hamburger visible at mobile widths; hide only the non-menu icon.
+- **Tools:** CSS parser; jsdom/jQuery.
+- **Files:** `css/responsive.css`
+- **Test:** Triggered the menu button in jsdom and confirmed the menu opens and `aria-expanded` becomes `true`. Actual viewport rendering remains unverified.
+- **Status:** Fixed.
+
+#### WW-02 — Third comparison selection showed a false limit warning
+
+- **Problem / cause:** The warning condition ran after adding the third destination, when the list had reached its maximum.
+- **Before:** `if(compare.length>=3 && i<0) WW.toast(...)`
+- **After:**
+  ```js
+  if (i >= 0) compare.splice(i, 1);
+  else if (compare.length < 3) compare.push(id);
+  else WW.toast("You can compare up to three destinations");
+  ```
+- **Fix:** Reordered the comparison selection branch and updated `aria-pressed`/selected state.
+- **Tools:** jsdom/jQuery interaction tests; Node.js syntax check.
+- **Files:** `js/destinations.js`, `css/style.css`
+- **Test:** Selected three destinations without a warning, attempted a fourth, confirmed the list stayed at three and the warning appeared, then opened the compare modal.
+- **Status:** Fixed.
+
+#### WW-03 — Destination favorites did not consistently reflect saved state
+
+- **Problem / cause:** Destination-detail favorites always rendered as unsaved, and removing favorites on the Favorites page did not refresh its visible list.
+- **Before:** `<button>Save to favorites</button>` regardless of persisted state.
+- **After:**
+  ```js
+  const saved = (WW.favorites().destinations || []).includes(d.id);
+  $(".favorite-btn-wide").text(saved ? "Saved to favorites" : "Save to favorites");
+  ```
+- **Fix:** Synchronized initial/detail state and immediately rerender the active Favorites tab on saved-state changes.
+- **Tools:** jsdom/jQuery interaction tests; localStorage test double.
+- **Files:** `js/destinations.js`, `js/main.js`, `js/favorites.js`
+- **Test:** Saved a destination from its detail route, verified persisted state and button appearance, and removed it from Favorites with the card disappearing immediately.
+- **Status:** Fixed.
+
+#### WW-04 — Hotel favorite identifiers broke for hyphenated categories
+
+- **Problem / cause:** Parsing IDs by the last hyphen truncated categories such as `Mid-range` and `Family-friendly`.
+- **Before:** `${destinationId}-${category}` then `slice(lastIndexOf("-"))`
+- **After:** `${destinationId}|${category}` and split on the dedicated separator; old hyphen-format entries are still read where possible.
+- **Fix:** Use a delimiter not used in destination IDs or category labels and add a remove control on the hotel-favorites tab.
+- **Tools:** jsdom/jQuery interaction tests.
+- **Files:** `js/hotels.js`, `js/favorites.js`
+- **Test:** Saved a “Mid-range” New York search, opened Favorites, verified the full category/destination, then removed it and confirmed the empty state.
+- **Status:** Fixed.
+
+#### WW-05 — “Remember Me” was ignored
+
+- **Problem / cause:** Sign-in always wrote the demo session to `localStorage`, so unchecked sessions persisted after browser restarts.
+- **Before:** `localStorage.setItem("ww_demo_session", JSON.stringify(session))`
+- **After:** `WW.set("ww_demo_session", session, v.remember ? "local" : "session")`
+- **Fix:** Use session storage by default and persistent local storage only when “Remember Me” is checked. Sign-out clears both stores.
+- **Tools:** jsdom/jQuery interaction tests with shared browser-storage doubles.
+- **Files:** `js/auth.js`, `js/main.js`
+- **Test:** Verified a default sign-up/session was only in session storage, a remembered sign-in was in local storage, the profile read the session, and sign-out cleared both.
+- **Status:** Fixed.
+
+#### WW-06 — User review text was inserted as HTML
+
+- **Problem / cause:** User-controlled names, review text, and tips were interpolated directly into HTML, allowing stored content to create markup.
+- **Before:** `<p>${r.text}</p>`
+- **After:** `<p>${escapeHTML(r.text)}</p>`
+- **Fix:** Escape review fields when rendering and when repopulating edit-form values; keep user strings as text.
+- **Tools:** jsdom/jQuery interaction tests.
+- **Files:** `js/main.js`, `js/reviews.js`
+- **Test:** Submitted HTML-like text, confirmed it remained visible as text with no injected image element, then exercised review edit/delete and helpful count.
+- **Status:** Fixed.
+
+#### WW-07 — Planner activity changes were unsafe and not reliably saved
+
+- **Problem / cause:** Click handlers were registered every time an itinerary regenerated; custom prompt text was interpolated as HTML; saved/exported plans used the original generated markup rather than the current edited activities.
+- **Before:** The add-activity listener lived inside `generateTrip()` and appended `${text}` into an HTML string.
+- **After:** Register delegated handlers once, add custom activity with jQuery `.text()`, and serialize the current itinerary DOM into `daysPlan` when saving/exporting. Added move-up/down controls.
+- **Fix:** Prevent duplicate handlers and preserve safely entered, reordered, and removed activities.
+- **Tools:** jsdom/jQuery interaction tests.
+- **Files:** `js/planner.js`
+- **Test:** Generated an itinerary, added script-like text, reordered it, saved, reopened it, removed an activity, saved again, and confirmed one updated trip with expected text-only activities.
+- **Status:** Fixed.
+
+#### WW-08 — Saved itineraries had no edit path
+
+- **Problem / cause:** Saved trips could be deleted but not reopened for editing.
+- **Before:** `<button class="delete-trip">Delete</button>`
+- **After:** `<a href="planner.html?editTrip=...">Edit trip</a>` and restore `daysPlan` from browser storage; save replaces the same trip record.
+- **Fix:** Support saved-trip editing without duplicating entries.
+- **Tools:** jsdom/jQuery interaction tests.
+- **Files:** `js/favorites.js`, `js/planner.js`
+- **Test:** Saved a trip, used its Edit link, verified the itinerary restored, changed an activity, and confirmed the same saved record was updated.
+- **Status:** Fixed.
+
+#### WW-09 — Browser-storage failures were silent or could interrupt interactions
+
+- **Problem / cause:** JSON reads silently returned fallback values, and storage writes/removals were not consistently guarded or surfaced.
+- **Before:** `try { ... } catch { return fallback }` and direct unguarded `localStorage.setItem(...)`.
+- **After:**
+  ```js
+  try { target.setItem(key, JSON.stringify(value)); return true; }
+  catch (error) {
+    console.error("Could not save browser data", error);
+    this.toast("Could not save data. Check browser storage settings or available space.");
+    return false;
+  }
+  ```
+- **Fix:** Make storage failures observable and prevent success-shaped UI updates when a write fails.
+- **Tools:** Node.js source review; jsdom test harness.
+- **Files:** `js/main.js`, `js/auth.js`
+- **Test:** Storage-backed features passed with a shared storage test double; a simulated quota failure returned `false` and displayed the storage error toast. Real browser quota/private-mode behavior was not available to induce.
+- **Status:** Fixed.
+
+#### WW-10 — Privacy footer link pointed to a missing fragment
+
+- **Problem / cause:** `about.html#privacy` had no matching element ID.
+- **Before:** `<h2>Privacy and storage</h2>`
+- **After:** `<h2 id="privacy">Privacy and storage</h2>`
+- **Fix:** Add the target fragment.
+- **Tools:** BeautifulSoup fragment-target check.
+- **Files:** `about.html`
+- **Test:** Scanned all in-page fragments; all targets resolve.
+- **Status:** Fixed.
+
+#### WW-11 — Destination style filter omitted valid catalog styles
+
+- **Problem / cause:** The catalog contained `Culture` and `Luxury`, but the filter offered neither.
+- **Before:** `<option>Family</option></select>`
+- **After:** `<option>Family</option><option>Luxury</option><option>Culture</option></select>`
+- **Fix:** Align visible filter choices with destination data.
+- **Tools:** HTML/catalog source checks.
+- **Files:** `destinations.html`
+- **Test:** Confirmed all catalog style values have filter options; destination filtering passed in jsdom.
+- **Status:** Fixed.
+
+#### WW-12 — SVG map controls were not keyboard accessible
+
+- **Problem / cause:** Continent shapes and markers responded only to pointer clicks.
+- **Before:** `.on("click", handler)` with no focusable SVG controls.
+- **After:** `.attr({tabindex:"0",role:"button"}).on("click keydown", handler)` and handle Enter/Space.
+- **Fix:** Enable keyboard activation and retain the text-based destination list.
+- **Tools:** jsdom/jQuery interaction tests; source inspection.
+- **Files:** `js/destinations.js`
+- **Test:** Activated a destination marker by Enter in jsdom. No physical keyboard/screen-reader test was available.
+- **Status:** Fixed in implementation; assistive-technology validation remains a limitation.
+
+#### WW-13 — One destination photo URL returned 404 and images lacked fallback
+
+- **Problem / cause:** One Unsplash photo ID was invalid; remote-only image loading could leave a broken image when unavailable.
+- **Before:** The invalid photo ID was part of the shared image list; dynamic cards had no image error handler.
+- **After:** Replace the invalid ID with a URL verified to return HTTP 200 and add `onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"`.
+- **Fix:** Correct the ID and provide a local fallback.
+- **Tools:** `curl` against all unique Unsplash IDs; local asset existence check.
+- **Files:** `js/data.js`, `js/main.js`, `js/hotels.js`, `js/destinations.js`, `css/style.css`, `images/travel-placeholder.svg`
+- **Test:** All 11 unique image IDs returned HTTP 200; jsdom dispatched image errors and confirmed the local fallback source was selected.
+- **Status:** Fixed.
+
+#### WW-14 — Destination quiz result was appended outside the modal
+
+- **Problem / cause:** The result handler searched for a `.section` ancestor from a quiz choice inside the modal, but the modal is attached directly to `body`; the answer therefore disappeared when the modal closed.
+- **Before:** `$(this).closest(".section").append(result); $(".modal-backdrop").remove()`
+- **After:** Append the suggested destination into the current modal and retain its close control.
+- **Fix:** Keep the quiz answer visible and actionable after selection.
+- **Tools:** jsdom/jQuery interaction tests; Node.js syntax check.
+- **Files:** `js/search.js`
+- **Test:** Opened the quiz, selected Beach, and verified a suggested destination link remained visible inside the modal.
+- **Status:** Fixed.
+
+### Test results
+
+| Test group | Result |
+|---|---|
+| JavaScript syntax (`node --check`, all 9 JS files) | PASS |
+| HTML parsing, required page structure, duplicate IDs, local links (14 pages) | PASS |
+| In-page fragment targets | PASS |
+| Local script/style/image references (81 references) | PASS |
+| CSS parser (`tinycss2`, all 3 stylesheets) | PASS |
+| Destination data shape (60 unique records, 6 continents) | PASS |
+| Page initialization and shared header/footer (14 pages, jsdom) | PASS |
+| Home search and theme toggle (jsdom) | PASS |
+| Home budget calculator, packing checklist, destination quiz, newsletter response (jsdom) | PASS |
+| Destination filtering and comparison (jsdom) | PASS |
+| Detail routing/favorites (jsdom) | PASS |
+| Hotel filtering and hotel/destination favorite save/remove (jsdom) | PASS |
+| Getaway finder top-five scoring (jsdom) | PASS |
+| Review create/edit/delete/helpful and markup escaping (jsdom) | PASS |
+| Review destination/type/text filters (jsdom) | PASS |
+| Sign-up/sign-in, remember-me, profile, sign-out (jsdom) | PASS |
+| Planner create/add/reorder/remove/save/edit (jsdom) | PASS |
+| Sources filter and contact-form demo response (jsdom) | PASS |
+| Mobile menu state, map marker, and all 60 detail routes (jsdom) | PASS |
+| Map continent selection and destination filtering (jsdom) | PASS |
+| Simulated browser-storage quota failure feedback (jsdom) | PASS |
+| Unique Unsplash URLs (11) | PASS (HTTP 200) |
+| Local static server: all 14 HTML routes | PASS (HTTP 200) |
+| External source URLs (10) | INCONCLUSIVE: 7 returned HTTP 401/403/429 due access restrictions; 3 returned 200/202 |
+
+**Final totals:** 23 test groups passed, 1 inconclusive, 0 failed. These are local/static and jsdom tests, not real-browser visual tests.
+
+### Final debugging checklist
+
+- [x] All HTML files checked
+- [x] All CSS files checked
+- [x] All JavaScript files checked
+- [ ] All jQuery functionality tested (implemented feature flows were exercised; not every control/edge case)
+- [ ] All navigation links tested in a browser (local targets checked; external source hosts partly blocked)
+- [ ] All forms tested (signup/sign-in, review, planner, contact, newsletter, and some search flows exercised; not every submit path)
+- [ ] All buttons tested (major feature buttons exercised, but not every control)
+- [ ] All hotel links checked end-to-end (Booking.com search returned HTTP 202; full browser navigation unavailable)
+- [x] All 60 destination details rendered through the shared detail route
+- [x] Review create/filter-related behavior, edit, delete, helpful actions exercised
+- [x] Favorites persistence and removal exercised
+- [x] Sign-in and sign-out logic exercised
+- [ ] Mobile visual responsiveness at 320/375/768/1024/1440px (no graphical browser available)
+- [ ] WCAG/assistive-technology conformance audit (not performed)
+- [ ] Browser console in Chrome/Firefox (not available; jsdom checked page initialization)
+- [x] All discovered implementation bugs documented
+- [x] Implemented fixes verified by the tests listed above
+
+### Remaining limitations (not counted as unresolved fixed-code bugs)
+
+1. No graphical browser was available. CSS breakpoints were syntax-checked and the mobile menu state was tested in jsdom, but layout, image fallback rendering, cross-browser behavior, and the five requested physical viewport sizes were not visually verified.
+2. Destination descriptions, season suggestions, attractions/activities, transport prompts, and budget ranges are generic planning estimates, not researched destination-specific facts. Verify locally before relying on them.
+3. Hotel cards are category-based search links, not verified individual properties; no live prices, guest ratings, amenities, availability, or distances are claimed.
+4. The Sources page is a general resource directory rather than destination-by-destination citations. Automated access to seven listed source sites was blocked/rate-limited, so URL presence was checked but their contents were not validated.
+5. Photos are externally hosted and the page does not provide per-photographer attribution/license records. Verify photo licensing and attribution before production.
+6. Demo accounts, favorites, reviews, and trips are browser-local only. They are not secure authentication, shared reviews, or server-backed bookings.
