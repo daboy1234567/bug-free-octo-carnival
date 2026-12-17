@@ -36,42 +36,41 @@ function reviewCard(r){
 }
 function destinationCard(d,options={}){
   const f=WW.favorites().destinations||[]; const saved=f.includes(d.id);
-  const galleryLabel=d.images?.length?`View ${d.images.length} photos of ${d.name}`:`View photo of ${d.name}`;
+  const photos=(d.images||[]).filter(photo=>photo?.src);
+  const galleryLabel=photos.length?`View ${photos.length} photos of ${d.name}`:`View photo of ${d.name}`;
+  const galleryBadge=photos.length>=3?`<span>View photos · ${photos.length}</span>`:"";
   return `<article class="destination-card" data-id="${d.id}">
-    <div class="card-image-wrap"><button class="gallery-open card-gallery-open" data-gallery="${d.id}" aria-label="${galleryLabel}"><img src="${d.images?.[0]?photoUrl(d.images[0],640):d.image}" srcset="${d.images?.[0]?photoSrcSet(d.images[0],[640,1280]):''}" sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw" alt="${escapeHTML(d.images?.[0]?.alt||`${d.name}, ${d.country}`)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"><span>View photos · ${d.images?.length||1}</span></button>
+    <div class="card-image-wrap"><button class="gallery-open card-gallery-open" data-gallery="${d.id}" aria-label="${galleryLabel}"><img class="image-loading" src="${photos[0]?photoUrl(photos[0]):d.image}" srcset="${photos[0]?photoSrcSet(photos[0]):''}" sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw" alt="${escapeHTML(`Scenery in ${d.name}`)}" loading="lazy" decoding="async" width="1200" height="800" onload="this.classList.remove('image-loading')" onerror="this.onerror=null;this.removeAttribute('srcset');this.classList.remove('image-loading');this.src='images/travel-placeholder.svg'">${galleryBadge}</button>
       <button class="favorite-btn ${saved?"saved":""}" data-favorite="destinations" data-id="${d.id}" aria-label="${saved?"Remove":"Save"} ${d.name} ${saved?"from":"to"} favorites">${saved?"♥":"♡"}</button>
     </div><div class="card-body"><span class="card-location">${d.country} · ${d.continent}</span><h3>${d.name}</h3>
       <p class="card-description">${d.description}</p><div class="card-meta"><span>${d.duration}</span><span>${d.budget}/day*</span></div>
       <div class="card-actions"><a class="btn btn-primary" href="destination.html?id=${d.id}">View Details</a>${options.compare?`<button class="btn btn-outline compare-choice" data-id="${d.id}">Compare</button>`:""}</div>
     </div></article>`;
 }
-function photoUrl(photo,width=1280){
-  if(!photo?.src)return "";
-  const [path,query=""]=photo.src.split("?");
-  const maxWidth=Number(photo.maxWidth)||width,target=Math.min(width,maxWidth);
-  const sized=path.replace(/\/\d+px-/g,`/${target}px-`);
-  return `${sized}${query?`?${query}`:""}`;
+function photoUrl(photo){
+  return photo?.src||"";
 }
-function photoSrcSet(photo,widths){
-  return [...new Set(widths.map(width=>Math.min(width,Number(photo.maxWidth)||width)))]
-    .map(width=>`${photoUrl(photo,width)} ${width}w`).join(", ");
+function photoSrcSet(photo){
+  if(!photo?.src)return "";
+  const width=Number(photo.src.match(/\/(\d+)px-/)?.[1])||Number(photo.maxWidth)||1280;
+  return `${photo.src} ${width}w`;
 }
 let galleryState=null;
 function openGallery(destinationId,index=0){
   const destination=getDestination(destinationId),photos=destination?.images||[];
   if(!photos.length){WW.toast("No gallery photos are available for this destination yet.");return}
   galleryState={destination,index:Math.max(0,Math.min(index,photos.length-1)),returnFocus:document.activeElement};
-  if(!$("#photoGallery").length)$("body").append('<div id="photoGallery" class="gallery-backdrop" role="dialog" aria-modal="true" aria-label="Destination photo gallery"><div class="gallery-viewer" tabindex="-1"><div class="gallery-toolbar"><span class="gallery-counter" aria-live="polite"></span><div><button class="gallery-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button><button class="gallery-close" type="button" aria-label="Close gallery">×</button></div></div><div class="gallery-stage"><button class="gallery-prev" type="button" aria-label="Previous photo">‹</button><img id="galleryImage" alt="" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\'images/travel-placeholder.svg\'"><button class="gallery-next" type="button" aria-label="Next photo">›</button></div><div class="gallery-caption"></div><div class="gallery-thumbnails" role="group" aria-label="Photo thumbnails"></div></div></div>');
+  if(!$("#photoGallery").length)$("body").append('<div id="photoGallery" class="gallery-backdrop" role="dialog" aria-modal="true" aria-label="Destination photo gallery"><div class="gallery-viewer" tabindex="-1"><div class="gallery-toolbar"><span class="gallery-counter" aria-live="polite"></span><div><button class="gallery-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button><button class="gallery-close" type="button" aria-label="Close gallery">×</button></div></div><div class="gallery-stage"><button class="gallery-prev" type="button" aria-label="Previous photo">‹</button><img id="galleryImage" class="image-loading" alt="" loading="lazy" width="1200" height="800" onload="this.classList.remove(\'image-loading\')" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.classList.remove(\'image-loading\');this.src=\'images/travel-placeholder.svg\'"><button class="gallery-next" type="button" aria-label="Next photo">›</button></div><div class="gallery-caption"></div><div class="gallery-thumbnails" role="group" aria-label="Photo thumbnails"></div></div></div>');
   const $gallery=$("#photoGallery").attr("aria-label",`${destination.name} photo gallery`).off("click.galleryBackdrop").on("click.galleryBackdrop",function(e){if(e.target===this)closeGallery()});
   const render=()=>{
     const p=galleryState.destination.images[galleryState.index];
     $(".gallery-counter").text(`Photo ${galleryState.index+1} of ${galleryState.destination.images.length}`);
     $("#galleryImage").stop(true,true).fadeOut(100,()=>{
-      $("#galleryImage").attr({src:photoUrl(p,1600),srcset:photoSrcSet(p,[800,1600]),sizes:"100vw",alt:p.alt||`${galleryState.destination.name} — ${p.title}`}).fadeIn(180);
+      $("#galleryImage").attr({src:photoUrl(p),srcset:photoSrcSet(p),sizes:"100vw",alt:`Scenery in ${galleryState.destination.name}`}).addClass("image-loading").fadeIn(180);
     });
     const license=p.license?` · <a href="${escapeHTML(p.licenseUrl||p.source)}" target="_blank" rel="noopener">${escapeHTML(p.license)}</a>`:"";
     $(".gallery-caption").html(`<strong>${escapeHTML(p.title||galleryState.destination.name)}</strong><span>Credit: ${escapeHTML(p.credit||"See Commons file page")} · <a href="${escapeHTML(p.source)}" target="_blank" rel="noopener">Source (resized, WebP)</a>${license}</span>`);
-    $(".gallery-thumbnails").html(galleryState.destination.images.map((image,i)=>`<button type="button" class="gallery-thumbnail ${i===galleryState.index?"active":""}" data-index="${i}" aria-label="Show photo ${i+1}: ${escapeHTML(image.title)}" aria-pressed="${i===galleryState.index}"><img src="${photoUrl(image,180)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"></button>`).join(""));
+    $(".gallery-thumbnails").html(galleryState.destination.images.map((image,i)=>`<button type="button" class="gallery-thumbnail ${i===galleryState.index?"active":""}" data-index="${i}" aria-label="Show photo ${i+1}: ${escapeHTML(image.title)}" aria-pressed="${i===galleryState.index}"><img class="image-loading" src="${photoUrl(image)}" alt="" loading="lazy" decoding="async" width="180" height="120" onload="this.classList.remove('image-loading')" onerror="this.onerror=null;this.classList.remove('image-loading');this.src='images/travel-placeholder.svg'"></button>`).join(""));
   };
   galleryState.render=render;render();$gallery.addClass("open");$("body").addClass("gallery-open");$(".gallery-close").trigger("focus");
 }

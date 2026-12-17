@@ -71,7 +71,7 @@ const rawDestinations = [
 const destinations = rawDestinations.map((d,i) => {
   const slug = d[0].toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
   const description = `${d[0]} is a ${d[3].toLowerCase()} destination in ${d[1]}, known for memorable local culture, scenery, and a wide range of travel experiences.`;
-  const images=typeof WANDER_PHOTOS==="undefined"?[]:(WANDER_PHOTOS[slug]||[]);
+  const images=typeof WANDER_PHOTOS==="undefined"?[]:(WANDER_PHOTOS[slug]||[]).slice().sort((a,b)=>(Number(b.maxWidth)||0)-(Number(a.maxWidth)||0));
   return {id:slug,name:d[0],country:d[1],continent:d[2],style:d[3],budget:d[4],duration:d[5],best:d[6],
     image:images[0]?.src||`https://images.unsplash.com/${imageIds[i%imageIds.length]}?auto=format&fit=crop&w=1200&q=82`,images,
     description,attractions:[`${d[0]} highlights`,`Historic neighborhoods`,`Local culture and markets`],
