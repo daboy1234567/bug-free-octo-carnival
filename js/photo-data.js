@@ -2,16 +2,6 @@
 const WANDER_PHOTOS = {
   "new-york-city": [
     {
-      "title": "Central Park New York City New York 23 cropped",
-      "alt": "New York City: Central Park Bridges (view from Bridlepath looking southwest), Gothic Arch, Spanning bridlepath south of tennis courts, north of reservoir, New York City, New York County, NY",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Central_Park_New_York_City_New_York_23_cropped.jpg/1920px-Central_Park_New_York_City_New_York_23_cropped.jpg.webp",
-      "maxWidth": 1600,
-      "credit": "Jet Lowe",
-      "license": "Public domain",
-      "licenseUrl": "",
-      "source": "https://commons.wikimedia.org/wiki/File:Central_Park_New_York_City_New_York_23_cropped.jpg"
-    },
-    {
       "title": "One World Trade Center, Financial District, Manhattan, New York",
       "alt": "New York City: Worm's-eye view of One World Trade Center; the glass facade reflects the clouds.",
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/One_World_Trade_Center%2C_Financial_District%2C_Manhattan%2C_New_York.jpg/1920px-One_World_Trade_Center%2C_Financial_District%2C_Manhattan%2C_New_York.jpg.webp",
@@ -20,6 +10,16 @@ const WANDER_PHOTOS = {
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:One_World_Trade_Center,_Financial_District,_Manhattan,_New_York.jpg"
+    },
+    {
+      "title": "Central Park New York City New York 23 cropped",
+      "alt": "New York City: Central Park Bridges (view from Bridlepath looking southwest), Gothic Arch, Spanning bridlepath south of tennis courts, north of reservoir, New York City, New York County, NY",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Central_Park_New_York_City_New_York_23_cropped.jpg/1920px-Central_Park_New_York_City_New_York_23_cropped.jpg.webp",
+      "maxWidth": 1600,
+      "credit": "Jet Lowe",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "source": "https://commons.wikimedia.org/wiki/File:Central_Park_New_York_City_New_York_23_cropped.jpg"
     },
     {
       "title": "New York City at night HDR",
@@ -706,6 +706,16 @@ const WANDER_PHOTOS = {
   ],
   "rome": [
     {
+      "title": "Colosseum Black and White",
+      "alt": "Rome: The Colosseum, one of the most visited and recognised landmarks in the world, built in 70 AD, stands in the historic centre of the Eternal City. During the 9th century, a severe earthquake hit Rome and it is…",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Colosseum_Black_and_White.jpg/1920px-Colosseum_Black_and_White.jpg.webp",
+      "maxWidth": 1600,
+      "credit": "Kailash Sunga",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Colosseum_Black_and_White.jpg"
+    },
+    {
       "title": "Fontaine Trevi - Rome",
       "alt": "Rome: The Trevi Fountain (in Italian Fontana di Trevi ), Rome, Italy. This 18th-century fountain is located in the Trevi district in Rome, Italy. It was designed by Italian architect Nicola Salvi and completed by…",
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Fontaine_Trevi_-_Rome.jpg/1920px-Fontaine_Trevi_-_Rome.jpg.webp",
@@ -724,16 +734,6 @@ const WANDER_PHOTOS = {
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Rome_(IT),_Forum_Romanum_--_2013_--_3398.jpg"
-    },
-    {
-      "title": "Colosseum Black and White",
-      "alt": "Rome: The Colosseum, one of the most visited and recognised landmarks in the world, built in 70 AD, stands in the historic centre of the Eternal City. During the 9th century, a severe earthquake hit Rome and it is…",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Colosseum_Black_and_White.jpg/1920px-Colosseum_Black_and_White.jpg.webp",
-      "maxWidth": 1600,
-      "credit": "Kailash Sunga",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Colosseum_Black_and_White.jpg"
     }
   ],
   "venice": [
@@ -1474,6 +1474,16 @@ const WANDER_PHOTOS = {
   ],
   "seychelles": [
     {
+      "title": "Anse Takamaka-Mahé-Seychelles",
+      "alt": "Seychelles: Anse Takamaka, Mahé, Seychelles",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Anse_Takamaka-Mah%C3%A9-Seychelles.jpg/1920px-Anse_Takamaka-Mah%C3%A9-Seychelles.jpg.webp",
+      "maxWidth": 1600,
+      "credit": "Tobi 87",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Anse_Takamaka-Mah%C3%A9-Seychelles.jpg"
+    },
+    {
       "title": "Barred Ground Dove (Geopelia striata) - Mahe - Seychelles - 05",
       "alt": "Seychelles: Barred Ground Dove (Geopelia striata), Mahe, Seychelles.",
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Barred_Ground_Dove_%28Geopelia_striata%29_-_Mahe_-_Seychelles_-_05.jpg/1920px-Barred_Ground_Dove_%28Geopelia_striata%29_-_Mahe_-_Seychelles_-_05.jpg.webp",
@@ -1492,19 +1502,19 @@ const WANDER_PHOTOS = {
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Sunset_-_Port_Launey_Road_-_Port_Glaud_-_Mahe_-_Seychelles_-_2.jpg"
-    },
-    {
-      "title": "Anse Takamaka-Mahé-Seychelles",
-      "alt": "Seychelles: Anse Takamaka, Mahé, Seychelles",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Anse_Takamaka-Mah%C3%A9-Seychelles.jpg/1920px-Anse_Takamaka-Mah%C3%A9-Seychelles.jpg.webp",
-      "maxWidth": 1600,
-      "credit": "Tobi 87",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Anse_Takamaka-Mah%C3%A9-Seychelles.jpg"
     }
   ],
   "mauritius": [
+    {
+      "title": "Chamarel Falls Mauritius 2",
+      "alt": "Mauritius: Long exposure shot of Chamarel Falls, Mauritius",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Chamarel_Falls_Mauritius_2.JPG/1920px-Chamarel_Falls_Mauritius_2.JPG.webp",
+      "maxWidth": 1600,
+      "credit": "Martin Falbisoner",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chamarel_Falls_Mauritius_2.JPG"
+    },
     {
       "title": "Infinity Edge Pool, Mauritius",
       "alt": "Mauritius: Infinity edge pool in a luxury resort, Mauritius",
@@ -1524,16 +1534,6 @@ const WANDER_PHOTOS = {
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Mauritius_kestrel_(Falco_punctatus).jpg"
-    },
-    {
-      "title": "Chamarel Falls Mauritius 2",
-      "alt": "Mauritius: Long exposure shot of Chamarel Falls, Mauritius",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Chamarel_Falls_Mauritius_2.JPG/1920px-Chamarel_Falls_Mauritius_2.JPG.webp",
-      "maxWidth": 1600,
-      "credit": "Martin Falbisoner",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Chamarel_Falls_Mauritius_2.JPG"
     }
   ],
   "luxor": [

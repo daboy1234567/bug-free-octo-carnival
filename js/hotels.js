@@ -1,14 +1,4 @@
 $(function(){
-  const hotelPhotos=[
-    "photo-1566073771259-6a8506099945",
-    "photo-1571896349842-33c89424de2d",
-    "photo-1542314831-068cd1dbfeeb",
-    "photo-1564501049412-61c2a3083791",
-    "photo-1578683010236-d716f9a3f461",
-    "photo-1611892440504-42a792e24d32",
-    "photo-1582719508461-905c673771fd",
-    "photo-1566665797739-1674de7a421a"
-  ];
   const collections={
     luxury:"Luxury",
     budget:"Value",
@@ -69,17 +59,27 @@ $(function(){
     return url.href;
   }
 
+  function hotelImageUrl(photo,width){
+    return photo.src.replace(/\/\d+px-/g,`/${width}px-`);
+  }
+
+  function hotelImageSrcSet(photo){
+    return [960,1280].map(width=>`${hotelImageUrl(photo,width)} ${width}w`).join(", ");
+  }
+
   function hotelCard(destination,index){
     const saved=(WW.favorites().hotels||[]).includes(`${destination.id}|stay`);
-    const imageId=hotelPhotos[index%hotelPhotos.length];
-    const imageUrl=`https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=960&q=82`;
+    const photo=destination.images[0];
+    const imageUrl=hotelImageUrl(photo,960);
+    const fallbackImages=destination.images.slice(1);
     const firstHighlight=destination.style==="Beach"?"Beach destinations":`${destination.style} destinations`;
     return `<article class="hotel-discovery-card">
       <div class="hotel-photo">
-        <img src="${imageUrl}" alt="Hotel and resort accommodation inspiration" loading="${index<3?"eager":"lazy"}" decoding="async" width="960" height="640" onerror="this.onerror=null;this.style.display='none'">
+        <img src="${escapeHTML(imageUrl)}" srcset="${escapeHTML(hotelImageSrcSet(photo))}" alt="${escapeHTML(photo.alt||`Scenery in ${destination.name}`)}" title="${escapeHTML(photo.title||destination.name)}" data-photo-fallbacks="${escapeHTML(JSON.stringify(fallbackImages))}" loading="${index<3?"eager":"lazy"}" decoding="async" sizes="(max-width: 650px) calc(100vw - 20px), (max-width: 900px) calc(50vw - 26px), (max-width: 1200px) calc(33vw - 24px), 380px" width="960" height="640">
         <span class="hotel-destination-badge">${escapeHTML(destination.name)}, ${escapeHTML(destination.country)}</span>
         <button type="button" class="favorite-btn hotel-card-favorite ${saved?"saved":""}" data-favorite="hotels" data-id="${escapeHTML(destination.id)}|stay" aria-label="${saved?"Remove":"Save"} hotel search in ${escapeHTML(destination.name)} ${saved?"from":"to"} favorites">${saved?"♥":"♡"}</button>
       </div>
+      <p class="hotel-photo-credit">Photo: <a href="${escapeHTML(photo.source)}" target="_blank" rel="noopener noreferrer">${escapeHTML(photo.credit||"Wikimedia Commons")} · ${escapeHTML(photo.license||"source")}</a></p>
       <div class="card-body">
         <span class="card-location">${escapeHTML(destination.continent)} · ${escapeHTML(destination.style)}</span>
         <h3>Hotels in ${escapeHTML(destination.name)}</h3>
@@ -120,6 +120,23 @@ $(function(){
     $("#hotelResultsSummary").text(`${collectionLabel}${matches.length} ${countLabel} to explore`);
     $("#hotelLoadMore").prop("hidden",visibleCount>=matches.length);
   }
+
+  $("#hotelGrid").on("error",".hotel-photo img",function(){
+    const fallbackImages=JSON.parse(this.dataset.photoFallbacks||"[]");
+    const nextPhoto=fallbackImages.shift();
+    if(nextPhoto){
+      this.dataset.photoFallbacks=JSON.stringify(fallbackImages);
+      this.src=hotelImageUrl(nextPhoto,960);
+      this.srcset=hotelImageSrcSet(nextPhoto);
+      this.alt=nextPhoto.alt||this.alt;
+      this.title=nextPhoto.title||this.title;
+      const credit=this.closest(".hotel-discovery-card").querySelector(".hotel-photo-credit a");
+      credit.href=nextPhoto.source;
+      credit.textContent=`${nextPhoto.credit||"Wikimedia Commons"} · ${nextPhoto.license||"source"}`;
+    }else{
+      this.classList.add("hotel-photo-unavailable");
+    }
+  });
 
   $("#hotelSearch,#hotelDestination,#hotelStyle").on("input change",function(){
     visibleCount=pageSize;

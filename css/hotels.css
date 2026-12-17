@@ -1,4 +1,4 @@
-.hotel-hero{position:relative;min-height:570px;margin-top:76px;display:flex;align-items:center;color:#fff;background:#12313d url("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2000&q=85") center 48%/cover}
+.hotel-hero{position:relative;min-height:570px;margin-top:76px;display:flex;align-items:center;color:#fff;background:#12313d url("https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Sunset_-_Port_Launey_Road_-_Port_Glaud_-_Mahe_-_Seychelles_-_2.jpg/1280px-Sunset_-_Port_Launey_Road_-_Port_Glaud_-_Mahe_-_Seychelles_-_2.jpg.webp") center 48%/cover}
 .hotel-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,35,48,.84),rgba(2,48,71,.52) 54%,rgba(2,48,71,.08))}
 .hotel-hero-content{position:relative;padding-top:26px;padding-bottom:30px}
 .hotel-hero-content .eyebrow{color:#a7edf2}
@@ -8,6 +8,8 @@
 .hotel-hero-content>.btn{display:inline-flex;align-items:center;gap:14px;margin-top:14px}
 .hotel-hero-note{display:flex;align-items:center;gap:9px;margin-top:26px;color:rgba(255,255,255,.88);font-size:.87rem}
 .hotel-hero-note span{color:#a7edf2}
+.hotel-hero-credit{margin:8px 0 0;color:rgba(255,255,255,.76);font-size:.72rem}
+.hotel-hero-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .hotel-search-section{padding:70px 0 55px;background:linear-gradient(180deg,#f3f8fa,#fff)}
 .hotel-section-heading,.hotel-results-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:26px}
 .hotel-section-heading h2,.hotel-results-heading h2{margin:0;font-size:clamp(1.8rem,3.7vw,2.7rem);line-height:1.12;letter-spacing:-.035em;color:var(--navy)}
@@ -53,8 +55,12 @@
 .hotel-photo{position:relative;height:220px;overflow:hidden;background:linear-gradient(135deg,#d9edf1,#a6d6df)}
 .hotel-photo img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
 .hotel-discovery-card:hover .hotel-photo img{transform:scale(1.045)}
+.hotel-photo img.hotel-photo-unavailable{visibility:hidden}
 .hotel-photo:after{position:absolute;inset:45% 0 0;content:"";pointer-events:none;background:linear-gradient(0deg,rgba(2,32,43,.48),transparent)}
 .hotel-destination-badge{position:absolute;z-index:1;left:15px;bottom:14px;color:#fff;font-size:.83rem;font-weight:800;text-shadow:0 1px 5px rgba(0,0,0,.4)}
+.hotel-photo-credit{margin:0;padding:7px 13px;border-bottom:1px solid #e9eff1;color:var(--muted);font-size:.7rem;line-height:1.35}
+.hotel-photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.hotel-photo-credit a:hover{color:var(--blue)}
 .hotel-card-favorite{z-index:2}
 .hotel-discovery-card .card-body{padding:19px}
 .hotel-discovery-card .card-location{display:flex;align-items:center;gap:6px}
@@ -77,6 +83,7 @@
 .dark .hotel-search-section{background:linear-gradient(180deg,#10232d,#091923)}
 .dark .hotel-search-panel,.dark .hotel-feature-card,.dark .hotel-sort-control select,.dark .hotel-rating-filter select,.dark .hotel-discovery-card{background:#10232d;color:var(--text);border-color:#29434d}
 .dark .hotel-filter-panel{background:#10232d;border-color:#29434d}
+.dark .hotel-photo-credit{border-color:#29434d}
 .dark .hotel-select-field{border-color:#29434d}
 .dark .hotel-search-field input,.dark .hotel-select-field select,.dark .hotel-rating-filter select,.dark .hotel-sort-control select{color:var(--text)}
 .dark .hotel-section-heading h2,.dark .hotel-results-heading h2{color:#e6f4f7}
