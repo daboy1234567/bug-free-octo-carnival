@@ -68,11 +68,47 @@ const rawDestinations = [
 ["Fiji","Fiji","Oceania","Beach","$180–300","5–7 days","May–October"]
 ];
 
+// Points verified with OpenStreetMap Nominatim; Patagonia uses Wikidata (Q1507).
+const destinationCoordinates = {
+  "new-york-city":[40.7127281,-74.0060152],"miami":[25.7741566,-80.1935973],
+  "los-angeles":[34.0536923,-118.2427676],"las-vegas":[36.1674263,-115.1484131],
+  "honolulu":[21.304547,-157.855676],"cancun":[21.1527467,-86.8425761],
+  "vancouver":[49.2608724,-123.113952],"toronto":[43.6534817,-79.3839347],
+  "banff":[51.175076,-115.5720773],"san-juan":[18.384239,-66.05344],
+  "rio-de-janeiro":[-22.9381535,-43.463841],"buenos-aires":[-34.6095579,-58.3887904],
+  "cartagena":[10.4265566,-75.5441671],"medell-n":[6.2697324,-75.6025597],
+  "lima":[-12.0459808,-77.0305912],"cusco":[-13.5170887,-71.9785356],
+  "santiago":[-33.4376995,-70.6510671],"patagonia":[-41.81015,-68.90627],
+  "quito":[-0.2201641,-78.5123274],"gal-pagos-islands":[-0.628815,-90.3638752],
+  "paris":[48.8534951,2.3483915],"london":[51.5074456,-0.1277653],
+  "rome":[41.8933203,12.4829321],"venice":[45.4371908,12.3345898],
+  "barcelona":[41.3825802,2.177073],"madrid":[40.416782,-3.703507],
+  "santorini":[36.4071112,25.4566637],"athens":[37.9755648,23.7348324],
+  "amsterdam":[52.3730796,4.8924534],"zurich":[47.3744489,8.5410422],
+  "tokyo":[35.6768601,139.7638947],"kyoto":[35.0115754,135.7681441],
+  "seoul":[37.5666791,126.9782914],"bangkok":[13.7524938,100.4935089],
+  "phuket":[7.9366015,98.3529292],"bali":[-8.2271303,115.1919203],
+  "singapore":[1.2899175,103.8519072],"dubai":[25.0742823,55.1885624],
+  "hong-kong":[22.2818333,114.1582831],"maldives":[4.1779879,73.5107387],
+  "cape-town":[-33.9288301,18.4172197],"marrakech":[31.6258257,-7.9891608],
+  "cairo":[30.0443879,31.2357257],"zanzibar":[-6.0999709,39.3209535],
+  "nairobi":[-1.2890006,36.8172812],"victoria-falls":[-17.9349458,25.8252767],
+  "seychelles":[-4.6232085,55.452359],"mauritius":[-20.2534998,57.589573],
+  "luxor":[25.702096,32.647186],"serengeti":[-1.962263,34.7690573],
+  "sydney":[-33.8698439,151.2082848],"melbourne":[-37.8142454,144.9631732],
+  "gold-coast":[-28.0023731,153.4145987],"great-barrier-reef":[-16.35,145.9],
+  "perth":[-31.9558967,115.8605784],"auckland":[-36.852095,174.7631803],
+  "queenstown":[-45.0321923,168.661],"rotorua":[-38.136073,176.2525434],
+  "bora-bora":[-16.5043467,-151.7366886],"fiji":[-18.1415884,178.4421662]
+};
+
 const destinations = rawDestinations.map((d,i) => {
   const slug = d[0].toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
   const description = `${d[0]} is a ${d[3].toLowerCase()} destination in ${d[1]}, known for memorable local culture, scenery, and a wide range of travel experiences.`;
   const images=typeof WANDER_PHOTOS==="undefined"?[]:(WANDER_PHOTOS[slug]||[]).slice().sort((a,b)=>(Number(b.maxWidth)||0)-(Number(a.maxWidth)||0));
+  const coordinates=destinationCoordinates[slug];
   return {id:slug,name:d[0],country:d[1],continent:d[2],style:d[3],budget:d[4],duration:d[5],best:d[6],
+    lat:coordinates?.[0]??"[VERIFY]",lng:coordinates?.[1]??"[VERIFY]",
     image:images[0]?.src||`https://images.unsplash.com/${imageIds[i%imageIds.length]}?auto=format&fit=crop&w=1200&q=82`,images,
     description,attractions:[`${d[0]} highlights`,`Historic neighborhoods`,`Local culture and markets`],
     activities:[d[3] === "Beach" ? "Beach and water activities" : "Sightseeing", "Local food", "Neighborhood walks"],

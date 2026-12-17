@@ -10,11 +10,13 @@ function renderDestinationIndex(){
   $("#destinationSearch").val(params.get("search")||"");
   $("#styleFilter").val(params.get("style")||"");
   const compare=[];
+  addMap();
   function filter(){
     const q=$("#destinationSearch").val().trim().toLowerCase(),continent=$("#continentFilter").val(),style=$("#styleFilter").val();
     const matches=WANDER.destinations.filter(d=>(d.name+" "+d.country+" "+d.continent).toLowerCase().includes(q)&&(!continent||d.continent===continent)&&(!style||d.style===style));
     $("#destinationCount").text(`${matches.length} destination${matches.length===1?"":"s"} found`);
     $("#destinationGrid").html(matches.length?matches.map(d=>destinationCard(d,{compare:true})).join(""):'<div class="empty-state"><h3>No destinations found</h3><p>Try another search or continent.</p></div>');
+    updateDestinationMap(matches);
   }
   filter();
   $("#destinationSearch,#continentFilter,#styleFilter").on("input change",filter);
@@ -34,21 +36,110 @@ function renderDestinationIndex(){
   $("#compareToggle").on("click",()=>{
     $("#compareTray").fadeIn(200);
   });
-  addMap();
 }
 
 function addMap(){
-  $("#destinationGrid").before(`<div class="map-panel" aria-label="Interactive destination map"><svg class="world-map" viewBox="0 0 900 470" role="img" aria-label="Stylized world map">
-    <path class="continent-zone" data-continent="North America" d="M55 85l145-45 135 75-55 105-120 45-90-70z"/><circle class="map-marker" cx="175" cy="135" r="9" data-id="new-york-city"/>
-    <path class="continent-zone" data-continent="South America" d="M260 250l80-20 75 75-35 125-70 25-55-100z"/><circle class="map-marker" cx="330" cy="300" r="9" data-id="rio-de-janeiro"/>
-    <path class="continent-zone" data-continent="Europe" d="M405 90l150-45 145 55-55 95-150 20-95-55z"/><circle class="map-marker" cx="500" cy="140" r="9" data-id="paris"/>
-    <path class="continent-zone" data-continent="Africa" d="M420 210l130-30 95 95-75 145-105 15-75-100z"/><circle class="map-marker" cx="520" cy="300" r="9" data-id="cape-town"/>
-    <path class="continent-zone" data-continent="Asia" d="M590 95l230-25 70 100-95 120-125-20-85-90z"/><circle class="map-marker" cx="680" cy="170" r="9" data-id="tokyo"/>
-    <path class="continent-zone" data-continent="Oceania" d="M690 330l150-20 45 80-95 55-120-30z"/><circle class="map-marker" cx="760" cy="365" r="9" data-id="sydney"/>
-  </svg><div id="mapDetail" class="map-detail" hidden></div></div>`);
-  $(".continent-zone").attr({tabindex:"0",role:"button"}).on("click keydown",function(e){if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;e.preventDefault();$(".continent-zone").removeClass("active");$(this).addClass("active");const c=$(this).data("continent");$("#continentFilter").val(c).trigger("change");});
-  $(".map-marker").attr({tabindex:"0",role:"button"}).on("click keydown",function(e){if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;e.preventDefault();const d=getDestination($(this).data("id"));if(!d)return;$("#mapDetail").html(`<strong>${escapeHTML(d.name)}</strong><p>${escapeHTML(d.country)} · ${escapeHTML(d.best)}</p><a class="text-link" href="destination.html?id=${encodeURIComponent(d.id)}">View details →</a>`).fadeIn(150)});
-  $("#destinationGrid").before(`<div class="sr-only" id="mapTextList">${WANDER.destinations.map(d=>`<a href="destination.html?id=${d.id}">${d.name}</a>`).join("")}</div>`);
+  window.updateDestinationMap=function(){};
+  $("#destinationGrid").before(`<div class="map-panel">
+    <div id="destinationMap" aria-label="Map of destinations. Click the map to enable scroll zoom." role="region"></div>
+    <p id="destinationMapStatus" class="map-status" role="status" aria-live="polite">Loading the interactive map…</p>
+    <button id="resetMapView" class="btn btn-outline map-reset" type="button" aria-label="Reset map to show all matching destinations" disabled>Reset view</button>
+  </div>`);
+  const status=document.getElementById("destinationMapStatus");
+  const resetButton=document.getElementById("resetMapView");
+  if(!window.L){
+    status.textContent="The map couldn't load right now. You can still browse all destinations below.";
+    return;
+  }
+
+  const map=L.map("destinationMap",{scrollWheelZoom:false});
+  const tileLayer=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  const markerGroup=L.markerClusterGroup?L.markerClusterGroup({
+    iconCreateFunction(cluster){
+      return L.divIcon({html:`<span>${cluster.getChildCount()}</span>`,className:"destination-cluster",iconSize:[40,40]});
+    }
+  }):L.featureGroup();
+  const addMarkers=markerGroup.addLayers?layers=>markerGroup.addLayers(layers):layers=>layers.forEach(marker=>markerGroup.addLayer(marker));
+  markerGroup.addTo(map);
+  const markers=new Map();
+  let visibleDestinations=[];
+  let highlightTimer;
+  $("#destinationMap").addClass("ready");
+  $(status).prop("hidden",true);
+  $(resetButton).prop("disabled",false);
+  if(!L.markerClusterGroup)status.textContent="The map loaded without marker clustering. You can still browse all destinations below.";
+
+  function markerIcon(active=false){
+    return L.divIcon({html:"<span></span>",className:`destination-marker${active?" destination-marker-active":""}`,iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]});
+  }
+  function showDestinationCard(id){
+    const card=document.querySelector(`#destinationGrid .destination-card[data-id="${id}"]`);
+    if(!card)return;
+    document.querySelectorAll(".destination-card.map-highlight").forEach(item=>item.classList.remove("map-highlight"));
+    clearTimeout(highlightTimer);
+    card.scrollIntoView({behavior:"smooth",block:"center"});
+    card.classList.add("map-highlight");
+    highlightTimer=setTimeout(()=>card.classList.remove("map-highlight"),2200);
+  }
+  function highlightMarker(id,active){
+    const marker=markers.get(id);
+    if(!marker)return;
+    const applyHighlight=()=>marker.setIcon(markerIcon(active));
+    if(active&&markerGroup.zoomToShowLayer)markerGroup.zoomToShowLayer(marker,applyHighlight);
+    else applyHighlight();
+    marker.setZIndexOffset(active?1000:0);
+  }
+  function fitVisibleMarkers(){
+    const bounds=markerGroup.getBounds();
+    if(!bounds.isValid()){
+      map.setView([20,0],2);
+      return;
+    }
+    if(markerGroup.getLayers().length===1)map.setView(bounds.getCenter(),4);
+    else map.fitBounds(bounds,{padding:[28,28],maxZoom:8});
+  }
+
+  tileLayer.on("tileerror",()=>{
+    status.textContent="Map tiles couldn't load right now. You can still browse all destinations below.";
+    $(status).prop("hidden",false);
+  });
+  map.on("click",()=>map.scrollWheelZoom.enable());
+  $("#destinationGrid")
+    .off(".destinationMap")
+    .on("mouseenter.destinationMap focusin.destinationMap",".destination-card",function(){
+      highlightMarker($(this).data("id"),true);
+    })
+    .on("mouseleave.destinationMap focusout.destinationMap",".destination-card",function(){
+      highlightMarker($(this).data("id"),false);
+    });
+  $(resetButton).on("click",fitVisibleMarkers);
+
+  window.updateDestinationMap=function(matches){
+    visibleDestinations=matches;
+    markers.clear();
+    markerGroup.clearLayers();
+    for(const destination of visibleDestinations){
+      if(!Number.isFinite(destination.lat)||!Number.isFinite(destination.lng))continue;
+      const marker=L.marker([destination.lat,destination.lng],{
+        title:destination.name,
+        alt:`${destination.name}, ${destination.country}`,
+        icon:markerIcon(),
+        keyboard:true
+      });
+      const photo=destination.images?.[0]?photoUrl(destination.images[0]):destination.image;
+      marker.bindPopup(`<article class="map-popup"><img src="${escapeHTML(photo)}" alt="Photo of ${escapeHTML(destination.name)}" onerror="this.onerror=null;this.src='images/travel-placeholder.svg'"><strong>${escapeHTML(destination.name)}</strong><p>${escapeHTML(destination.country)} · ${escapeHTML(destination.budget)}/day</p><a class="btn btn-primary" href="destination.html?id=${encodeURIComponent(destination.id)}">View Details</a></article>`,{closeButton:true});
+      marker.on("click",()=>{map.scrollWheelZoom.enable();showDestinationCard(destination.id)});
+      markers.set(destination.id,marker);
+    }
+    addMarkers([...markers.values()]);
+    fitVisibleMarkers();
+  };
+  window.updateDestinationMap([]);
+  if(!L.markerClusterGroup){
+    $(status).prop("hidden",false);
+  }
 }
 
 function showComparison(ids){
