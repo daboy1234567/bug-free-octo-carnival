@@ -1,0 +1,87 @@
+.hotel-hero{position:relative;min-height:570px;margin-top:76px;display:flex;align-items:center;color:#fff;background:#12313d url("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2000&q=85") center 48%/cover}
+.hotel-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,35,48,.84),rgba(2,48,71,.52) 54%,rgba(2,48,71,.08))}
+.hotel-hero-content{position:relative;padding-top:26px;padding-bottom:30px}
+.hotel-hero-content .eyebrow{color:#a7edf2}
+.hotel-hero h1{max-width:720px;margin:12px 0 18px;font-size:clamp(3.2rem,7vw,6rem);line-height:.98;letter-spacing:-.055em}
+.hotel-hero h1 span{color:#a7edf2}
+.hotel-hero-content>p:not(.eyebrow){max-width:530px;font-size:1.13rem;color:rgba(255,255,255,.91)}
+.hotel-hero-content>.btn{display:inline-flex;align-items:center;gap:14px;margin-top:14px}
+.hotel-hero-note{display:flex;align-items:center;gap:9px;margin-top:26px;color:rgba(255,255,255,.88);font-size:.87rem}
+.hotel-hero-note span{color:#a7edf2}
+.hotel-search-section{padding:70px 0 55px;background:linear-gradient(180deg,#f3f8fa,#fff)}
+.hotel-section-heading,.hotel-results-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:26px}
+.hotel-section-heading h2,.hotel-results-heading h2{margin:0;font-size:clamp(1.8rem,3.7vw,2.7rem);line-height:1.12;letter-spacing:-.035em;color:var(--navy)}
+.hotel-section-heading>p{max-width:370px;margin:0;color:var(--muted)}
+.hotel-search-panel{display:grid;grid-template-columns:1.7fr 1.05fr 1fr auto;align-items:center;gap:8px;padding:9px;background:#fff;border:1px solid #e4edef;border-radius:17px;box-shadow:0 12px 35px rgba(2,48,71,.1)}
+.hotel-search-field{display:flex;align-items:center;gap:12px;min-width:0;padding:0 15px;color:var(--blue)}
+.hotel-search-field>span:not(.sr-only){font-size:1.7rem;line-height:1}
+.hotel-search-field input{width:100%;min-width:0;padding:12px 0;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+.hotel-select-field{min-width:0;padding:5px 13px;border-left:1px solid #e5edef}
+.hotel-field-label{display:block;color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.hotel-select-field select,.hotel-rating-filter select,.hotel-sort-control select{width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-weight:700}
+.hotel-search-submit{white-space:nowrap;padding:14px 20px}
+.hotel-feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.hotel-feature-card{display:flex;align-items:center;gap:12px;padding:15px 16px;text-align:left;background:#fff;border:1px solid #e7eef0;border-radius:13px;color:var(--text);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.hotel-feature-card:hover,.hotel-feature-card.active{transform:translateY(-3px);border-color:#a8dbe2;box-shadow:0 10px 24px rgba(2,48,71,.09)}
+.hotel-feature-card>span:nth-child(2){min-width:0;flex:1}
+.hotel-feature-card strong,.hotel-feature-card small{display:block}
+.hotel-feature-card strong{font-size:.94rem}
+.hotel-feature-card small{margin-top:2px;color:var(--muted);font-size:.78rem}
+.hotel-feature-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#eaf8fa;color:var(--blue);font-size:1.3rem}
+.hotel-feature-arrow{color:var(--blue);font-size:1.1rem}
+.hotel-results-section{padding-top:48px}
+.hotel-results-heading{align-items:end;margin-bottom:22px}
+.hotel-results-heading .eyebrow{margin-bottom:7px}
+.hotel-results-summary{margin:8px 0 0;color:var(--muted);font-size:.94rem}
+.hotel-sort-control{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.hotel-sort-control span{color:var(--muted);font-size:.83rem}
+.hotel-sort-control select{width:auto;padding:10px 30px 10px 12px;border:1px solid #dce7ea;border-radius:9px;background:#fff}
+.hotel-filter-panel{display:grid;grid-template-columns:1.1fr .75fr 1.5fr;align-items:center;gap:25px;margin-bottom:24px;padding:18px 20px;border:1px solid #e4edef;border-radius:14px;background:#f8fbfc}
+.hotel-price-filter{min-width:0}
+.hotel-filter-title{display:flex;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:.86rem;font-weight:800}
+.hotel-filter-title output{color:var(--blue);white-space:nowrap}
+.hotel-price-filter input{width:100%;accent-color:var(--blue);cursor:pointer}
+.hotel-range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.7rem}
+.hotel-rating-filter{display:block;min-width:0}
+.hotel-rating-filter .hotel-filter-title{display:block;margin-bottom:9px}
+.hotel-rating-filter select{padding:9px 10px;border:1px solid #dce7ea;border-radius:8px;background:#fff}
+.hotel-live-note{margin:0;color:var(--muted);font-size:.8rem;line-height:1.5}
+.hotel-live-note span{margin-right:5px;color:var(--blue);font-weight:900}
+.hotel-discovery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.hotel-discovery-card{overflow:hidden;border:1px solid #e9eff1;border-radius:17px;background:#fff;box-shadow:0 6px 24px rgba(2,48,71,.07);transition:transform .24s,box-shadow .24s}
+.hotel-discovery-card:hover{transform:translateY(-5px);box-shadow:0 16px 36px rgba(2,48,71,.14)}
+.hotel-photo{position:relative;height:220px;overflow:hidden;background:linear-gradient(135deg,#d9edf1,#a6d6df)}
+.hotel-photo img{width:100%;height:100%;object-fit:cover;transition:transform .45s}
+.hotel-discovery-card:hover .hotel-photo img{transform:scale(1.045)}
+.hotel-photo:after{position:absolute;inset:45% 0 0;content:"";pointer-events:none;background:linear-gradient(0deg,rgba(2,32,43,.48),transparent)}
+.hotel-destination-badge{position:absolute;z-index:1;left:15px;bottom:14px;color:#fff;font-size:.83rem;font-weight:800;text-shadow:0 1px 5px rgba(0,0,0,.4)}
+.hotel-card-favorite{z-index:2}
+.hotel-discovery-card .card-body{padding:19px}
+.hotel-discovery-card .card-location{display:flex;align-items:center;gap:6px}
+.hotel-discovery-card .card-body h3{margin:6px 0 7px;font-size:1.25rem}
+.hotel-description{min-height:67px;margin:0;color:var(--muted);font-size:.87rem}
+.hotel-card-highlights{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 2px}
+.hotel-card-highlights span{padding:5px 9px;border-radius:20px;background:#f0f7f8;color:#45616c;font-size:.72rem;font-weight:700}
+.hotel-discovery-card .card-actions{gap:9px;margin-top:17px}
+.hotel-discovery-card .card-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:9px 11px;font-size:.82rem}
+.hotel-discovery-card .card-actions .btn-primary{flex:1.1}
+.hotel-discovery-card .card-actions .btn-outline{flex:1}
+.hotel-map-link{display:inline-block;margin-top:12px;color:var(--blue);font-size:.79rem;font-weight:750}
+.hotel-map-link:hover{text-decoration:underline}
+.hotel-loading{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:180px;color:var(--muted)}
+.hotel-spinner{width:25px;height:25px;border:3px solid #dcebed;border-top-color:var(--blue);border-radius:50%;animation:hotel-spin .8s linear infinite}
+@keyframes hotel-spin{to{transform:rotate(360deg)}}
+.hotel-load-more{display:block;margin:28px auto 0}
+.hotel-image-note{max-width:820px;margin:25px auto 0;text-align:center;color:var(--muted);font-size:.78rem}
+.hotel-feature-card:focus-visible,.hotel-search-submit:focus-visible,.hotel-load-more:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.dark .hotel-search-section{background:linear-gradient(180deg,#10232d,#091923)}
+.dark .hotel-search-panel,.dark .hotel-feature-card,.dark .hotel-sort-control select,.dark .hotel-rating-filter select,.dark .hotel-discovery-card{background:#10232d;color:var(--text);border-color:#29434d}
+.dark .hotel-filter-panel{background:#10232d;border-color:#29434d}
+.dark .hotel-select-field{border-color:#29434d}
+.dark .hotel-search-field input,.dark .hotel-select-field select,.dark .hotel-rating-filter select,.dark .hotel-sort-control select{color:var(--text)}
+.dark .hotel-section-heading h2,.dark .hotel-results-heading h2{color:#e6f4f7}
+.dark .hotel-card-highlights span{background:#19343e;color:#c5dbe1}
+@media(max-width:900px){.hotel-search-panel{grid-template-columns:1.3fr 1fr 1fr}.hotel-search-submit{grid-column:1/-1}.hotel-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hotel-filter-panel{grid-template-columns:1fr 1fr}.hotel-live-note{grid-column:1/-1}}
+@media(max-width:650px){.hotel-hero{min-height:520px;margin-top:68px;background-position:58% center}.hotel-hero-shade{background:linear-gradient(90deg,rgba(2,35,48,.84),rgba(2,48,71,.38))}.hotel-hero h1{font-size:clamp(2.9rem,12vw,4.6rem)}.hotel-search-section{padding:48px 0 38px}.hotel-section-heading,.hotel-results-heading{display:block}.hotel-section-heading>p{margin-top:12px}.hotel-search-panel{grid-template-columns:1fr 1fr;padding:12px}.hotel-search-field{grid-column:1/-1;padding:4px 10px;border-bottom:1px solid #e5edef}.hotel-select-field{padding:8px 7px;border-left:0}.hotel-select-field+.hotel-select-field{border-left:1px solid #e5edef}.hotel-search-submit{grid-column:1/-1}.hotel-feature-row{grid-template-columns:1fr;gap:9px}.hotel-feature-card{padding:12px 14px}.hotel-results-heading{display:flex;align-items:end;gap:12px}.hotel-sort-control{display:grid;gap:4px;margin-top:14px;white-space:normal}.hotel-sort-control select{width:100%}.hotel-filter-panel{grid-template-columns:1fr;gap:17px;padding:16px}.hotel-live-note{grid-column:auto}.hotel-discovery-grid{grid-template-columns:1fr}.hotel-photo{height:235px}.hotel-description{min-height:0}.hotel-results-section{padding-top:35px}}
+@media(max-width:380px){.hotel-search-panel{grid-template-columns:1fr}.hotel-search-field,.hotel-search-submit{grid-column:auto}.hotel-select-field+.hotel-select-field{border-left:0;border-top:1px solid #e5edef}.hotel-results-heading{display:block}.hotel-sort-control{display:flex}.hotel-sort-control select{flex:1}}
+@media(prefers-reduced-motion:reduce){.hotel-discovery-card,.hotel-discovery-card:hover,.hotel-feature-card,.hotel-feature-card:hover,.hotel-photo img{transition:none}.hotel-spinner{animation:none}}

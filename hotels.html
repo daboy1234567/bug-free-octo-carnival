@@ -1,6 +1,131 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hotels - WanderWorld</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/animations.css"><link rel="stylesheet" href="css/gallery.css"></head>
-<body><header id="siteHeader"></header><main>
-<section class="page-hero compact"><div class="container"><p class="eyebrow">Stay your way</p><h1>Hotels & Accommodation</h1></div></section>
-<section class="section"><div class="container"><div class="toolbar"><select id="hotelDestination"><option value="">All destinations</option></select><select id="hotelCategory"><option value="">All categories</option><option>Budget</option><option>Mid-range</option><option>Luxury</option><option>Resort</option><option>Boutique</option><option>Family-friendly</option></select><input id="hotelSearch" type="search" placeholder="Search destination"></div><div id="hotelGrid" class="card-grid"></div></div></section>
-</main><footer id="siteFooter"></footer>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script><script src="js/photo-data.js"></script><script src="js/data.js"></script><script src="js/main.js"></script><script src="js/hotels.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Find your next stay with WanderWorld. Explore destinations and compare live hotel prices, guest ratings, and availability with trusted booking sites.">
+  <title>Find your next stay - WanderWorld</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/hotels.css">
+</head>
+<body>
+  <header id="siteHeader"></header>
+  <main class="hotels-page">
+    <section class="hotel-hero">
+      <div class="hotel-hero-shade"></div>
+      <div class="container hotel-hero-content">
+        <p class="eyebrow">Stay somewhere unforgettable</p>
+        <h1>Your next stay<br><span>starts here.</span></h1>
+        <p>Discover places to stay around the world, then compare live prices and availability with trusted booking sites.</p>
+        <a class="btn btn-primary" href="#hotel-discovery">Find your stay <span aria-hidden="true">↓</span></a>
+        <div class="hotel-hero-note"><span aria-hidden="true">✦</span> Real-time rates and guest ratings from booking partners</div>
+      </div>
+    </section>
+
+    <section class="hotel-search-section" id="hotel-discovery" aria-labelledby="discovery-title">
+      <div class="container">
+        <div class="hotel-section-heading">
+          <div>
+            <p class="eyebrow">A better way to find your stay</p>
+            <h2 id="discovery-title">Where would you like to wake up?</h2>
+          </div>
+          <p>Search destinations, set your preferences, and compare current offers on the booking site.</p>
+        </div>
+
+        <div class="hotel-search-panel">
+          <label class="hotel-search-field" for="hotelSearch">
+            <span aria-hidden="true">⌕</span>
+            <span class="sr-only">Search hotels or destinations</span>
+            <input id="hotelSearch" type="search" placeholder="City, country, or region" autocomplete="off">
+          </label>
+          <label class="hotel-select-field" for="hotelDestination">
+            <span class="hotel-field-label">Destination</span>
+            <select id="hotelDestination" aria-label="Filter by destination">
+              <option value="">Everywhere</option>
+            </select>
+          </label>
+          <label class="hotel-select-field" for="hotelStyle">
+            <span class="hotel-field-label">Trip style</span>
+            <select id="hotelStyle" aria-label="Filter destinations by trip style">
+              <option value="">Any style</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary hotel-search-submit" id="hotelSearchSubmit">Explore stays</button>
+        </div>
+
+        <div class="hotel-feature-row" aria-label="Popular stay searches">
+          <button type="button" class="hotel-feature-card" data-collection="luxury">
+            <span class="hotel-feature-icon" aria-hidden="true">✧</span>
+            <span><strong>Luxury stays</strong><small>Explore five-star properties</small></span>
+            <span class="hotel-feature-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="hotel-feature-card" data-collection="budget">
+            <span class="hotel-feature-icon" aria-hidden="true">◎</span>
+            <span><strong>Value stays</strong><small>Explore stays up to $150 per night</small></span>
+            <span class="hotel-feature-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button type="button" class="hotel-feature-card" data-collection="family">
+            <span class="hotel-feature-icon" aria-hidden="true">⌂</span>
+            <span><strong>Family-friendly</strong><small>Discover room for everyone</small></span>
+            <span class="hotel-feature-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hotel-results-section" aria-labelledby="hotel-results-title">
+      <div class="container">
+        <div class="hotel-results-heading">
+          <div>
+            <p class="eyebrow">Your next destination</p>
+            <h2 id="hotel-results-title">Places to stay</h2>
+            <p id="hotelResultsSummary" class="hotel-results-summary" aria-live="polite"></p>
+          </div>
+          <label class="hotel-sort-control" for="hotelSort">
+            <span>Sort live results by</span>
+            <select id="hotelSort">
+              <option value="popularity">Popularity</option>
+              <option value="price">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="hotel-filter-panel" aria-label="Live booking search preferences">
+          <div class="hotel-price-filter">
+            <div class="hotel-filter-title">
+              <label for="hotelPriceRange">Maximum nightly budget</label>
+              <output id="hotelPriceValue" for="hotelPriceRange">Any price</output>
+            </div>
+            <input id="hotelPriceRange" type="range" min="50" max="500" step="25" value="500">
+            <div class="hotel-range-labels"><span>$50</span><span>No maximum</span></div>
+          </div>
+          <label class="hotel-rating-filter" for="hotelRating">
+            <span class="hotel-filter-title">Minimum guest rating</span>
+            <select id="hotelRating">
+              <option value="">Any rating</option>
+              <option value="70">7+ Good</option>
+              <option value="80">8+ Very good</option>
+              <option value="90">9+ Wonderful</option>
+            </select>
+          </label>
+          <p class="hotel-live-note"><span aria-hidden="true">↗</span> Price, rating, and sort preferences are applied to live booking results. Rates and scores vary by dates and provider.</p>
+        </div>
+
+        <div id="hotelGrid" class="hotel-discovery-grid" aria-live="polite" aria-busy="true">
+          <div class="hotel-loading" role="status"><span class="hotel-spinner" aria-hidden="true"></span><span>Finding inspiring destinations…</span></div>
+        </div>
+        <button type="button" class="btn btn-outline hotel-load-more" id="hotelLoadMore" hidden>Show more destinations</button>
+        <p class="hotel-image-note">Photos show real hotel and accommodation spaces for inspiration. They are illustrative and are not tied to a specific property. Hotel details, amenities, prices, and guest ratings are provided by booking partners.</p>
+      </div>
+    </section>
+  </main>
+  <footer id="siteFooter"></footer>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/hotels.js"></script>
+</body>
+</html>
