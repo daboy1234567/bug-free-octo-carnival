@@ -6,7 +6,7 @@ $(function(){
   $("#forgotPassword").on("click",()=>WW.toast("Demo reset unavailable. Secure reset requires a backend."));
   if(location.pathname.split("/").pop()==="profile.html"){
     const s=WW.session();if(!s){location.href="signin.html";return}
-    $("#profileName").text(s.name);$("#profileEmail").text(s.email);$("#profileAvatar").text((s.name||"W").charAt(0).toUpperCase());
+    $("#profileName").text(s.name);$("#profileEmail").text(s.email);$("#profileAvatar").text((s.name||"D").charAt(0).toUpperCase());
     $("#favoriteCount").text((WW.favorites().destinations||[]).length);$("#tripCount").text(WW.get("ww_trips",[]).length);$("#reviewCount").text(WW.get("ww_user_reviews",[]).length);
     $("#profileStyle").val(WW.get("ww_profile_style","Beach"));
   }

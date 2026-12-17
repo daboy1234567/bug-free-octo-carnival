@@ -1,4 +1,4 @@
-/* Shared WanderWorld data. Budgets and durations are planning estimates, not live prices. */
+/* Shared Dream Destinations data. Budgets and durations are planning estimates, not live prices. */
 const imageIds = [
   "photo-1500530855697-b586d89ba3ee","photo-1470770841072-f978cf4d019e","photo-1507525428034-b723cf961d3e",
   "photo-1500530855697-b586d89ba3ee","photo-1469474968028-56623f02e42e","photo-1488646953014-85cb44e25828",

@@ -164,7 +164,7 @@ function renderDestinationDetail(){
   const favoriteSaved=(WW.favorites().destinations||[]).includes(d.id);
   $(".favorite-btn-wide").toggleClass("saved",favoriteSaved).text(favoriteSaved?"Saved to favorites":"Save to favorites");
   $(document).on("click",".favorite-btn-wide",function(){const saved=WW.toggleFavorite("destinations",d.id);$(this).toggleClass("saved",saved).text(saved?"Saved to favorites":"Save to favorites")});
-  document.title=`${d.name} - WanderWorld`;
+  document.title=`${d.name} - Dream Destinations`;
 }
 
 function renderGetaways(){

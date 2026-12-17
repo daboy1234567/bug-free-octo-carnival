@@ -1,6 +1,6 @@
-# WanderWorld
+# Dream Destinations
 
-WanderWorld is a fully static, responsive travel discovery website built with HTML5, CSS3, JavaScript (ES6+), and jQuery.
+Dream Destinations is a fully static, responsive travel discovery website built with HTML5, CSS3, JavaScript (ES6+), and jQuery.
 
 ## Run locally
 
@@ -357,7 +357,7 @@ The same destination albums appear on homepage cards, destination/search results
 - **PASS:** jsdom/jQuery interaction tests for initial results and pagination, text search, destination and trip-style filters, favorites, featured collections, outbound Booking.com/Expedia/Maps links, and generated price/rating/sort parameters.
 - **SUPERSEDED:** The prior check confirmed the eight repeated Unsplash URLs returned HTTP 200. It did not establish that the photos matched the destination cards; the later Commons destination-image audit below covers the current implementation.
 - **PARTIALLY VERIFIED:** Booking.com returned HTTP 202 and Expedia returned HTTP 429 to automated link checks. These are inconclusive host responses, not confirmation that manual browsing or the links are broken; check live navigation in a normal browser.
-- **Limitation:** No backend or booking feed is configured, so actual property names, individual amenities, prices, guest ratings, dates, and availability are supplied by the linked booking sites rather than fabricated in WanderWorld. External live filter query handling can vary by provider and was not fully verifiable under automated rate limits.
+- **Limitation:** No backend or booking feed is configured, so actual property names, individual amenities, prices, guest ratings, dates, and availability are supplied by the linked booking sites rather than fabricated in Dream Destinations. External live filter query handling can vary by provider and was not fully verifiable under automated rate limits.
 - **NOT PERFORMED:** Visual browser/device testing, Lighthouse, and screen-reader testing.
 
 ## Hotels page destination-image refresh
